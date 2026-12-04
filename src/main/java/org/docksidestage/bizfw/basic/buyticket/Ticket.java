@@ -31,13 +31,15 @@ public class Ticket {
     // Times もあるか。
     // $remainingParkEntryDaysだったら、誤解は少ないかも!?
     // yes
+    private final String displayName;
     private final int displayPrice; // written on ticket, park guest can watch this
     private int remainingParkEntries;
 
     // ===================================================================================
     //                                                                         Constructor
     //                                                                         ===========
-    public Ticket(int displayPrice, int remainingParkEntries) {
+    public Ticket(String displayName, int displayPrice, int remainingParkEntries) {
+        this.displayName = displayName;
         this.displayPrice = displayPrice;
         this.remainingParkEntries = remainingParkEntries;
     }
@@ -47,7 +49,7 @@ public class Ticket {
     //                                                                             =======
     public void doInPark() {
         if (remainingParkEntries <= 0) {
-            throw new IllegalStateException("Already in park by this ticket: displayedPrice=" + displayPrice);
+            throw new IllegalStateException("This ticket has no remaining park entries: displayedPrice=" + displayPrice);
         }
         remainingParkEntries -= 1;
     }
@@ -61,6 +63,10 @@ public class Ticket {
     //public boolean isAlreadyIn() {
     //    return 
     //}
+
+    public String getDisplayName() {
+        return displayName;
+    }
 
     public int getDisplayPrice() {
         return displayPrice;

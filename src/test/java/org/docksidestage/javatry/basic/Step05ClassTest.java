@@ -18,6 +18,7 @@ package org.docksidestage.javatry.basic;
 import org.docksidestage.bizfw.basic.buyticket.Ticket;
 import org.docksidestage.bizfw.basic.buyticket.TicketBooth;
 import org.docksidestage.bizfw.basic.buyticket.TicketBooth.TicketShortMoneyException;
+import org.docksidestage.bizfw.basic.buyticket.TicketBuyResult;
 import org.docksidestage.unit.PlainTestCase;
 
 /**
@@ -117,13 +118,13 @@ public class Step05ClassTest extends PlainTestCase {
      * (TwoDayPassport (金額は13200) も買うメソッドを作りましょう (戻り値でお釣りをちゃんと返すように))
      */
     public void test_class_letsFix_makeMethod_twoday() {
-        //        TicketBooth booth = new TicketBooth();
-        //        int money = 14000;
-        //        int change = booth.buyTwoDayPassport(money);
-        //        Integer sea = booth.getSalesProceeds() + change;
-        //        log(sea); // should be same as money
-        //
-        //        log(booth.getTwoDayPassportQuantity());
+        TicketBooth booth = new TicketBooth();
+        int money = 14000;
+        TicketBuyResult result = booth.buyTwoDayPassport(money);
+        Integer sea = booth.getSalesProceeds() + result.getChange();
+        log(sea); // should be same as money
+
+        log(booth.getTwoDayPassportQuantity());
     }
 
     /**
@@ -157,12 +158,12 @@ public class Step05ClassTest extends PlainTestCase {
      * (TwoDayPassportもチケットをもらえませんでした。チケットとお釣りを戻すクラスを作って戻すようにしましょう)
      */
     public void test_class_moreFix_return_whole() {
-        //        TicketBooth booth = new TicketBooth();
-        //        int handedMoney = 20000;
-        //        TicketBuyResult buyResult = booth.buyTwoDayPassport(handedMoney);
-        //        Ticket twoDayPassport = buyResult.getTicket();
-        //        int change = buyResult.getChange();
-        //        log(twoDayPassport.getDisplayPrice() + change); // should be same as money
+        TicketBooth booth = new TicketBooth();
+        int handedMoney = 20000;
+        TicketBuyResult buyResult = booth.buyTwoDayPassport(handedMoney);
+        Ticket twoDayPassport = buyResult.getTicket();
+        int change = buyResult.getChange();
+        log(twoDayPassport.getDisplayPrice() + change); // should be same as money
     }
 
     /**
@@ -170,7 +171,16 @@ public class Step05ClassTest extends PlainTestCase {
      * (TwoDayPassportなのに一回しか利用できません。複数日数に対応できるようにTicketを修正しましょう)
      */
     public void test_class_moreFix_usePluralDays() {
-        // TODO kohama step6のコンパイルエラーは辻褄合うように直しておいてください by jflute (2026/11/27)
+        // TODO done kohama step6のコンパイルエラーは辻褄合うように直しておいてください by jflute (2026/11/27)
+        TicketBooth booth = new TicketBooth();
+        int handedMoney = 20000;
+        TicketBuyResult buyResult = booth.buyTwoDayPassport(handedMoney);
+        Ticket twoDayPassport = buyResult.getTicket();
+        log(twoDayPassport.getRemainingParkEntries()); // should be 2
+        twoDayPassport.doInPark();
+        log(twoDayPassport.getRemainingParkEntries()); // should be 1
+        twoDayPassport.doInPark();
+        log(twoDayPassport.getRemainingParkEntries()); // should be 0
     }
 
     // TODO jflute 次回1on1このへんから (2026/11/27)
@@ -180,22 +190,22 @@ public class Step05ClassTest extends PlainTestCase {
      */
     public void test_class_moreFix_whetherTicketType() {
         // uncomment when you implement this exercise
-        //TicketBooth booth = new TicketBooth();
-        //Ticket oneDayPassport = booth.buyOneDayPassport(10000);
-        //showTicketIfNeeds(oneDayPassport);
-        //TicketBuyResult buyResult = booth.buyTwoDayPassport(10000);
-        //Ticket twoDayPassport = buyResult.getTicket();
-        //showTicketIfNeeds(twoDayPassport);
+        TicketBooth booth = new TicketBooth();
+        Ticket oneDayPassport = booth.buyOneDayPassport(10000);
+        showTicketIfNeeds(oneDayPassport);
+        TicketBuyResult buyResult = booth.buyTwoDayPassport(14000);
+        Ticket twoDayPassport = buyResult.getTicket();
+        showTicketIfNeeds(twoDayPassport);
     }
 
     // uncomment when you implement this exercise
-    //private void showTicketIfNeeds(Ticket ticket) {
-    //    if (xxxxxxxxxxxxxxxxxx) { // write determination for two-day passport
-    //        log("two-day passport");
-    //    } else {
-    //        log("other");
-    //    }
-    //}
+    private void showTicketIfNeeds(Ticket ticket) {
+        if (ticket.getDisplayName().equals("two-day")) { // write determination for two-day passport
+            log("two-day passport");
+        } else {
+            log("other");
+        }
+    }
 
     // ===================================================================================
     //                                                                           Good Luck
@@ -205,7 +215,12 @@ public class Step05ClassTest extends PlainTestCase {
      * (FourDayPassport (金額は22400) のチケットも買えるようにしましょう)
      */
     public void test_class_moreFix_wonder_four() {
-        // your confirmation code here
+        TicketBooth booth = new TicketBooth();
+        int handedMoney = 30000;
+        TicketBuyResult buyResult = booth.buyFourDayPassport(handedMoney);
+        Ticket fourDayPassport = buyResult.getTicket();
+        int change = buyResult.getChange();
+        log(fourDayPassport.getDisplayPrice() + change); // should be same as handed money
     }
 
     /**
@@ -213,7 +228,12 @@ public class Step05ClassTest extends PlainTestCase {
      * (NightOnlyTwoDayPassport (金額は7400) のチケットも買えるようにしましょう。夜しか使えないようにしましょう)
      */
     public void test_class_moreFix_wonder_night() {
-        // your confirmation code here
+        TicketBooth booth = new TicketBooth();
+        int handedMoney = 10000;
+        TicketBuyResult buyResult = booth.buyNightOnlyTwoDayPassport(handedMoney);
+        Ticket nightOnlyTwoDayPassport = buyResult.getTicket();
+        int change = buyResult.getChange();
+        log(nightOnlyTwoDayPassport.getDisplayPrice() + change); // should be same as handed money
     }
 
     // ===================================================================================

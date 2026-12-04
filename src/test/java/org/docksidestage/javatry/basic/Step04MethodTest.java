@@ -175,7 +175,7 @@ public class Step04MethodTest extends PlainTestCase {
         }
     }
 
-    // TODO jflute 次回この辺から (2026/10/23)
+    // done jflute 次回この辺から (2026/10/23)
     // ===================================================================================
     //                                                                           Challenge
     //                                                                           =========

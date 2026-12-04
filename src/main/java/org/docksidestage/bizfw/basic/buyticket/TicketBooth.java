@@ -29,12 +29,9 @@ public class TicketBooth {
     //                                                                          Definition
     //                                                                          ==========
     private static final int MAX_QUANTITY = 10;
-    private static final int ONE_DAY_PRICE = 7400; // when 2019/06/15
-    private static final int TWO_DAY_PRICE = 13200; // $Geminiさんが調べてくれた
-    // $年パスなくなった
 
     private enum TicketType {
-        ONE_DAY, TWO_DAY
+        ONE_DAY, TWO_DAY, FOUR_DAY, NIGHT_ONLY_TWO_DAY;
     }
 
     // ===================================================================================
@@ -43,7 +40,7 @@ public class TicketBooth {
     // #1on1: いいね、在庫を分けました！ (2026/11/06)
     // $迷いました！
     // 迷うが正解。紙のイメージトレーニング。
-    // TODO kohama 名前、...Quantityだと単体の値に見えちゃうので... by jflute (2026/11/27)
+    // TODO done kohama 名前、...Quantityだと単体の値に見えちゃうので... by jflute (2026/11/27)
     // e.g. passportQuantities or passportQuantityMap
     // #1on1: 変数名に型の情報をどの程度入れるか？ (2026/11/27)
     // o 必ず入れる e.g. salesProceedsInt, intSalesProceeds
@@ -66,17 +63,25 @@ public class TicketBooth {
     // jfluteの場合、Collectionに関しては使い方をパット見で区別したいのでMapってよく使う。
     // でもそれが一般的というわけではない。
     //
-    private final Map<TicketType, Integer> passportQuantity = new HashMap<TicketType, Integer>();
+    private final Map<TicketType, Integer> passportQuantityMap = new HashMap<TicketType, Integer>();
+    private final Map<TicketType, Integer> passportPriceMap = new HashMap<TicketType, Integer>();
     private Integer salesProceeds;
 
     // ===================================================================================
     //                                                                         Constructor
     //                                                                         ===========
     public TicketBooth() {
-        // TODO kohama チケット種別が増えても追加修正しなくても済むようにしてみましょう by jflute (2026/11/27)
+        // TODO done kohama チケット種別が増えても追加修正しなくても済むようにしてみましょう by jflute (2026/11/27)
         // (すべてのチケット種別が全部同じMAX_QUANTITYであることが前提)
-        passportQuantity.put(TicketType.ONE_DAY, MAX_QUANTITY);
-        passportQuantity.put(TicketType.TWO_DAY, MAX_QUANTITY);
+        for (TicketType ticketType : TicketType.values()) {
+            passportQuantityMap.put(ticketType, MAX_QUANTITY);
+        }
+
+        passportPriceMap.put(TicketType.ONE_DAY, 7400);
+        passportPriceMap.put(TicketType.TWO_DAY, 13200);
+        passportPriceMap.put(TicketType.FOUR_DAY, 22400);
+        passportPriceMap.put(TicketType.NIGHT_ONLY_TWO_DAY, 7400);
+
         salesProceeds = 0;
     }
 
@@ -102,7 +107,7 @@ public class TicketBooth {
         // done kohama 修行++: 最終的に、QuantityのoneDayの登場が1回になるようにしてみましょう by jflute (2026/11/06)
         // $イメージできてるかも
         doBuyPassport(handedMoney, TicketType.ONE_DAY);
-        return new Ticket(ONE_DAY_PRICE, 1);
+        return new Ticket("one-day", passportPriceMap.get(TicketType.ONE_DAY), 1);
     }
 
     // #1on1: JavaDocコメント、twoDay入れてくれてGood (2026/11/06)
@@ -116,7 +121,33 @@ public class TicketBooth {
      */
     public TicketBuyResult buyTwoDayPassport(Integer handedMoney) {
         Integer change = doBuyPassport(handedMoney, TicketType.TWO_DAY);
-        Ticket ticket = new Ticket(TWO_DAY_PRICE, 2);
+        Ticket ticket = new Ticket("two-day", passportPriceMap.get(TicketType.TWO_DAY), 2);
+        return new TicketBuyResult(ticket, change);
+    }
+
+    /**
+     * Buy four-day passport, method for park guest.
+     * @param handedMoney The money (amount) handed over from park guest. (NotNull, NotMinus)
+     * @throws TicketSoldOutException When ticket in booth is sold out.
+     * @throws TicketShortMoneyException When the specified money is short for purchase.
+     * @return チケット購入結果（Ticketオブジェクト、お釣り）
+     */
+    public TicketBuyResult buyFourDayPassport(Integer handedMoney) {
+        Integer change = doBuyPassport(handedMoney, TicketType.FOUR_DAY);
+        Ticket ticket = new Ticket("four-day", passportPriceMap.get(TicketType.FOUR_DAY), 4);
+        return new TicketBuyResult(ticket, change);
+    }
+
+    /**
+     * Buy night-only two-day passport, method for park guest.
+     * @param handedMoney The money (amount) handed over from park guest. (NotNull, NotMinus)
+     * @throws TicketSoldOutException When ticket in booth is sold out.
+     * @throws TicketShortMoneyException When the specified money is short for purchase.
+     * @return チケット購入結果（Ticketオブジェクト、お釣り）
+     */
+    public TicketBuyResult buyNightOnlyTwoDayPassport(Integer handedMoney) {
+        Integer change = doBuyPassport(handedMoney, TicketType.NIGHT_ONLY_TWO_DAY);
+        Ticket ticket = new Ticket("night-only-two-day", passportPriceMap.get(TicketType.NIGHT_ONLY_TWO_DAY), 4);
         return new TicketBuyResult(ticket, change);
     }
 
@@ -125,8 +156,8 @@ public class TicketBooth {
     // e.g. doBuyPassport(), internalBuyPassport()
     private Integer doBuyPassport(Integer handedMoney, TicketType ticketType) {
         // #1on1: チケット種別が増えたときに頑張ってもらう (2026/11/27)
-        Integer price = ticketType == TicketType.ONE_DAY ? ONE_DAY_PRICE : TWO_DAY_PRICE;
-        Integer quantity = passportQuantity.get(ticketType);
+        Integer price = passportPriceMap.get(ticketType);
+        Integer quantity = passportQuantityMap.get(ticketType);
         if (quantity <= 0) {
             throw new TicketSoldOutException("Sold out");
         }
@@ -134,7 +165,7 @@ public class TicketBooth {
             throw new TicketShortMoneyException("Short of money. Required " + price + ", but handed " + handedMoney);
         }
         salesProceeds = salesProceeds + price;
-        passportQuantity.put(ticketType, quantity - 1);
+        passportQuantityMap.put(ticketType, quantity - 1);
         Integer change = handedMoney - price;
         return change;
     }
@@ -164,12 +195,26 @@ public class TicketBooth {
     // OneDayのみ時代から、One/TwoDay時代に変わったので、getQuantity()という名前が曖昧になる。
     // OneDayのみ時代: OneDayの在庫なのか？トータル在庫なのか？が同じだった時代
     // (概念の分離をできること自体が大事)
+
+//    public int getRemainingPassportQuantity(TicketType ticketType) {
+//        return passportQuantityMap.get(ticketType);
+//    }
+    // kohama TIcketTypeをクラスの外に出せば、チケットが増えたときに Quantity のゲッタを増やさなくて良くなるけども...。
+
     public int getOneDayPassportQuantity() {
-        return passportQuantity.get(TicketType.ONE_DAY);
+        return passportQuantityMap.get(TicketType.ONE_DAY);
     }
 
     public int getTwoDayPassportQuantity() {
-        return passportQuantity.get(TicketType.TWO_DAY);
+        return passportQuantityMap.get(TicketType.TWO_DAY);
+    }
+
+    public int getFourDayPassportQuantity() {
+        return passportQuantityMap.get(TicketType.FOUR_DAY);
+    }
+
+    public int getNightOnlyTwoDayPassportQuantity() {
+        return passportQuantityMap.get(TicketType.NIGHT_ONLY_TWO_DAY);
     }
 
     public Integer getSalesProceeds() {
