@@ -147,7 +147,7 @@ public class TicketBooth {
      */
     public TicketBuyResult buyNightOnlyTwoDayPassport(Integer handedMoney) {
         Integer change = doBuyPassport(handedMoney, TicketType.NIGHT_ONLY_TWO_DAY);
-        Ticket ticket = new Ticket("night-only-two-day", passportPriceMap.get(TicketType.NIGHT_ONLY_TWO_DAY), 4);
+        Ticket ticket = new Ticket("night-only-two-day", passportPriceMap.get(TicketType.NIGHT_ONLY_TWO_DAY), 2);
         return new TicketBuyResult(ticket, change);
     }
 

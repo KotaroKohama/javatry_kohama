@@ -15,6 +15,9 @@
  */
 package org.docksidestage.javatry.basic;
 
+import java.time.LocalTime;
+
+import org.apache.tomcat.jni.Local;
 import org.docksidestage.bizfw.basic.buyticket.Ticket;
 import org.docksidestage.bizfw.basic.buyticket.TicketBooth;
 import org.docksidestage.bizfw.basic.buyticket.TicketBooth.TicketShortMoneyException;
@@ -148,9 +151,9 @@ public class Step05ClassTest extends PlainTestCase {
         TicketBooth booth = new TicketBooth();
         Ticket oneDayPassport = booth.buyOneDayPassport(10000);
         log(oneDayPassport.getDisplayPrice()); // should be same as one-day price
-        log(oneDayPassport.hasRemainingEntries()); // should be true
-        oneDayPassport.doInPark();
-        log(oneDayPassport.hasRemainingEntries()); // should be false
+        log(oneDayPassport.hasRemainingEntryDays()); // should be true
+        oneDayPassport.doInPark(LocalTime.of(8, 0));
+        log(oneDayPassport.hasRemainingEntryDays()); // should be false
     }
 
     /**
@@ -176,11 +179,11 @@ public class Step05ClassTest extends PlainTestCase {
         int handedMoney = 20000;
         TicketBuyResult buyResult = booth.buyTwoDayPassport(handedMoney);
         Ticket twoDayPassport = buyResult.getTicket();
-        log(twoDayPassport.getRemainingParkEntries()); // should be 2
-        twoDayPassport.doInPark();
-        log(twoDayPassport.getRemainingParkEntries()); // should be 1
-        twoDayPassport.doInPark();
-        log(twoDayPassport.getRemainingParkEntries()); // should be 0
+        log(twoDayPassport.getRemainingParkEntryDays()); // should be 2
+        twoDayPassport.doInPark(LocalTime.of(8, 0));
+        log(twoDayPassport.getRemainingParkEntryDays()); // should be 1
+        twoDayPassport.doInPark(LocalTime.of(8, 0));
+        log(twoDayPassport.getRemainingParkEntryDays()); // should be 0
     }
 
     // TODO jflute 次回1on1このへんから (2026/11/27)
@@ -234,6 +237,14 @@ public class Step05ClassTest extends PlainTestCase {
         Ticket nightOnlyTwoDayPassport = buyResult.getTicket();
         int change = buyResult.getChange();
         log(nightOnlyTwoDayPassport.getDisplayPrice() + change); // should be same as handed money
+        try {
+            nightOnlyTwoDayPassport.doInPark(LocalTime.of(8, 0));
+        } catch (IllegalStateException e) {
+            log(e);
+        }
+        log(nightOnlyTwoDayPassport.getRemainingParkEntryDays()); // should be 2
+        nightOnlyTwoDayPassport.doInPark(LocalTime.of(17, 0));
+        log(nightOnlyTwoDayPassport.getRemainingParkEntryDays()); // should be 1
     }
 
     // ===================================================================================

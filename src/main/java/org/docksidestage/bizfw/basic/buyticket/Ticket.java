@@ -15,6 +15,8 @@
  */
 package org.docksidestage.bizfw.basic.buyticket;
 
+import java.time.LocalTime;
+
 /**
  * @author jflute
  * @author kohama
@@ -33,7 +35,7 @@ public class Ticket {
     // yes
     private final String displayName;
     private final int displayPrice; // written on ticket, park guest can watch this
-    private int remainingParkEntries;
+    private int remainingParkEntryDays;
 
     // ===================================================================================
     //                                                                         Constructor
@@ -41,17 +43,20 @@ public class Ticket {
     public Ticket(String displayName, int displayPrice, int remainingParkEntries) {
         this.displayName = displayName;
         this.displayPrice = displayPrice;
-        this.remainingParkEntries = remainingParkEntries;
+        this.remainingParkEntryDays = remainingParkEntries;
     }
 
     // ===================================================================================
     //                                                                             In Park
     //                                                                             =======
-    public void doInPark() {
-        if (remainingParkEntries <= 0) {
-            throw new IllegalStateException("This ticket has no remaining park entries: displayedPrice=" + displayPrice);
+    public void doInPark(LocalTime entryTime) {
+        if (remainingParkEntryDays <= 0) {
+            throw new IllegalStateException("This ticket has no remaining park entry days: displayedName=" + displayName);
         }
-        remainingParkEntries -= 1;
+        if (displayName.contains("night-only-two-day") && entryTime.isBefore(LocalTime.of(17, 0))) {
+            throw new IllegalStateException("This ticket is night-only and can't be entered before night: displayedName=" + displayName);
+        }
+        remainingParkEntryDays -= 1;
     }
 
     // ===================================================================================
@@ -72,11 +77,11 @@ public class Ticket {
         return displayPrice;
     }
 
-    public int getRemainingParkEntries() {
-        return remainingParkEntries;
+    public int getRemainingParkEntryDays() {
+        return remainingParkEntryDays;
     }
 
-    public boolean hasRemainingEntries() {
-        return (remainingParkEntries > 0);
+    public boolean hasRemainingEntryDays() {
+        return (remainingParkEntryDays > 0);
     }
 }
