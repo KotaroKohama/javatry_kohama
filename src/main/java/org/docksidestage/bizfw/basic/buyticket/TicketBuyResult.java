@@ -23,8 +23,8 @@ public class TicketBuyResult {
     // ===================================================================================
     //                                                                           Attribute
     //                                                                           =========
-    // TODO done kohama 可読性のためにもfinalをつけておきましょう by jflute (2026/11/27)
-    // TODO done kohama コメントがコピーされとる by jflute (2026/11/27)
+    // done kohama 可読性のためにもfinalをつけておきましょう by jflute (2026/11/27)
+    // done kohama コメントがコピーされとる by jflute (2026/11/27)
     private final Ticket ticket;
     private final Integer change;
     // ===================================================================================

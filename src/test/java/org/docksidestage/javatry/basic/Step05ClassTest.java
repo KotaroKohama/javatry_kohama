@@ -174,7 +174,7 @@ public class Step05ClassTest extends PlainTestCase {
      * (TwoDayPassportなのに一回しか利用できません。複数日数に対応できるようにTicketを修正しましょう)
      */
     public void test_class_moreFix_usePluralDays() {
-        // TODO done kohama step6のコンパイルエラーは辻褄合うように直しておいてください by jflute (2026/11/27)
+        // done kohama step6のコンパイルエラーは辻褄合うように直しておいてください by jflute (2026/11/27)
         TicketBooth booth = new TicketBooth();
         int handedMoney = 20000;
         TicketBuyResult buyResult = booth.buyTwoDayPassport(handedMoney);
@@ -186,7 +186,7 @@ public class Step05ClassTest extends PlainTestCase {
         log(twoDayPassport.getRemainingParkEntryDays()); // should be 0
     }
 
-    // TODO jflute 次回1on1このへんから (2026/11/27)
+    // done jflute 次回1on1このへんから (2026/11/27)
     /**
      * Accurately determine whether type of bought ticket is two-day passport or not by if-statement. (fix Ticket classes if needed) <br>
      * (買ったチケットの種別がTwoDayPassportなのかどうかをif文で正確に判定してみましょう。(必要ならTicketクラスたちを修正))
@@ -203,6 +203,13 @@ public class Step05ClassTest extends PlainTestCase {
 
     // uncomment when you implement this exercise
     private void showTicketIfNeeds(Ticket ticket) {
+        // #1on1: いいね、ユニークな識別子をStringで作って紛れがないようにしている (2026/12/11)
+        // daysなどの構成要素で判定しているとキリがないので、識別子を作っちゃったほうが世話ない。
+        // TODO kohama 何かしら定数的なものでタイプセーフ指定にしたい by jflute (2026/12/11)
+        // TODO kohama 修行++: 定数にしたとしてもハードコードは防ぐことはできないので... by jflute (2026/12/11)
+        // equals("two-day") がコンパイルエラーになるわけじゃない。(定数利用を促進するに留まる)
+        // 間違ったやり方だったら(100%難しいかもだけどある程度)コンパイルエラーになるようにしてみましょう。
+        // (リファクタリングエクササイズでやるでもOK)
         if (ticket.getDisplayName().equals("two-day")) { // write determination for two-day passport
             log("two-day passport");
         } else {

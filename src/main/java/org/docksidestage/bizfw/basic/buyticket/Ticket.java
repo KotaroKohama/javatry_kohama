@@ -49,6 +49,10 @@ public class Ticket {
     // ===================================================================================
     //                                                                             In Park
     //                                                                             =======
+    // TODO kohama 修行++: 呼び出し側が現在日時を提供して、それで内部ロジックがチェックするというのは... by jflute (2026/12/11)
+    // ちょっと脆弱かも。現在日時は内部で解決したいところ。
+    // $そうですよね、テストしづらくて...
+    // 一方で、UnitTestのしやすさ、安定度も両立したいところ。
     public void doInPark(LocalTime entryTime) {
         if (remainingParkEntryDays <= 0) {
             throw new IllegalStateException("This ticket has no remaining park entry days: displayedName=" + displayName);

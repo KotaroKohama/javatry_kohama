@@ -28,7 +28,52 @@ public class TicketBooth {
     // ===================================================================================
     //                                                                          Definition
     //                                                                          ==========
-    private static final int MAX_QUANTITY = 10;
+    private static final int MAX_QUANTITY = 10; // インスタンスに属さない
+
+    // #1on1: enumの仕組み (2026/12/11)
+    // int sea = 7; // $普通に7 (実際の値) が入ってる (プリミティブ型)
+    // String land = new String("oneman"); // $アドレス (オブジェクト型)
+    // TicketType piari = TicketType.ONE_DAY; // アドレス
+    // $なんかユニークなintに変換？
+    // 言語によってはint扱いのものもあるかも。Javaだとenumはオブジェクト。
+    // ONE_DAYというインスタンス、TWO_DAYというインスタンスがある。
+    // Javaのenumは2005年くらいから。Javaは1995年から。10年enumなかった。
+    // enumもどきクラスを作って代替してた。
+    /*
+public class TradTicketType {
+    public static final TradTicketType ONE_DAY = new TradTicketType(...);
+    public static final TradTicketType TWO_DAY = new TradTicketType(...);
+    ...
+    
+    private TradTicketType() { // 野良のインスタンスを作れないようにする
+    }
+}
+
+...
+
+// enumと使い勝手はほぼ同じになる
+TradTicketType piari = TradTicketType.ONE_DAY;
+if (piari == TradTicketType.ONE_DAY) { // アドレス比較
+
+// でもこれを防ぎたい (privateコンストラクターでこれを防ぐ)
+TradTicketType dstore = new TradTicketType(as OneDay)
+if (dstore == TradTicketType.ONE_DAY) { // false
+}
+if (new Integer(123) == new Integer(123)) { // false
+}
+     */
+    // そう考えると、enumもただのクラス、レールの敷かれたクラス。
+    // 「インスタンス限定型クラス」とも言える。
+    // そうすることで、インスタンスの存在そのものが識別子になっている。
+    // 「存在そのもの == アドレス」
+    // staticのお話もじっくり。ONE_DAYの定数を理解してもらった。
+    // #1on1: こはまさんの発明 (2026/12/11)
+    // これを思いついたということは、TicketTypeがONE_DAYがなんぞやを理解している証拠。
+    {
+        // 文法的にはこうできちゃう
+        @SuppressWarnings({ "unused", "static-access" })
+        TicketType x = TicketType.ONE_DAY.ONE_DAY.ONE_DAY.ONE_DAY.TWO_DAY.ONE_DAY;
+    }
 
     private enum TicketType {
         ONE_DAY, TWO_DAY, FOUR_DAY, NIGHT_ONLY_TWO_DAY;
@@ -40,7 +85,7 @@ public class TicketBooth {
     // #1on1: いいね、在庫を分けました！ (2026/11/06)
     // $迷いました！
     // 迷うが正解。紙のイメージトレーニング。
-    // TODO done kohama 名前、...Quantityだと単体の値に見えちゃうので... by jflute (2026/11/27)
+    // done kohama 名前、...Quantityだと単体の値に見えちゃうので... by jflute (2026/11/27)
     // e.g. passportQuantities or passportQuantityMap
     // #1on1: 変数名に型の情報をどの程度入れるか？ (2026/11/27)
     // o 必ず入れる e.g. salesProceedsInt, intSalesProceeds
@@ -71,7 +116,7 @@ public class TicketBooth {
     //                                                                         Constructor
     //                                                                         ===========
     public TicketBooth() {
-        // TODO done kohama チケット種別が増えても追加修正しなくても済むようにしてみましょう by jflute (2026/11/27)
+        // done kohama チケット種別が増えても追加修正しなくても済むようにしてみましょう by jflute (2026/11/27)
         // (すべてのチケット種別が全部同じMAX_QUANTITYであることが前提)
         for (TicketType ticketType : TicketType.values()) {
             passportQuantityMap.put(ticketType, MAX_QUANTITY);
