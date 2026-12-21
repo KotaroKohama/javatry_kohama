@@ -19,6 +19,7 @@ import java.time.LocalTime;
 
 import org.apache.tomcat.jni.Local;
 import org.docksidestage.bizfw.basic.buyticket.Ticket;
+import org.docksidestage.bizfw.basic.buyticket.Ticket.TicketType;
 import org.docksidestage.bizfw.basic.buyticket.TicketBooth;
 import org.docksidestage.bizfw.basic.buyticket.TicketBooth.TicketShortMoneyException;
 import org.docksidestage.bizfw.basic.buyticket.TicketBuyResult;
@@ -149,11 +150,12 @@ public class Step05ClassTest extends PlainTestCase {
      */
     public void test_class_moreFix_return_ticket() {
         TicketBooth booth = new TicketBooth();
-        Ticket oneDayPassport = booth.buyOneDayPassport(10000);
-        log(oneDayPassport.getDisplayPrice()); // should be same as one-day price
-        log(oneDayPassport.hasRemainingEntryDays()); // should be true
-        oneDayPassport.doInPark(LocalTime.of(8, 0));
-        log(oneDayPassport.hasRemainingEntryDays()); // should be false
+        TicketBuyResult buyResult = booth.buyOneDayPassport(10000);
+        Ticket ticket = buyResult.getTicket();
+        log(ticket.getPrice()); // should be same as one-day price
+        log(ticket.hasRemainingEntryDays()); // should be true
+        ticket.doInPark(LocalTime.of(8, 0));
+        log(ticket.hasRemainingEntryDays()); // should be false
     }
 
     /**
@@ -164,9 +166,9 @@ public class Step05ClassTest extends PlainTestCase {
         TicketBooth booth = new TicketBooth();
         int handedMoney = 20000;
         TicketBuyResult buyResult = booth.buyTwoDayPassport(handedMoney);
-        Ticket twoDayPassport = buyResult.getTicket();
+        Ticket ticket = buyResult.getTicket();
         int change = buyResult.getChange();
-        log(twoDayPassport.getDisplayPrice() + change); // should be same as money
+        log(ticket.getPrice() + change); // should be same as money
     }
 
     /**
@@ -178,12 +180,12 @@ public class Step05ClassTest extends PlainTestCase {
         TicketBooth booth = new TicketBooth();
         int handedMoney = 20000;
         TicketBuyResult buyResult = booth.buyTwoDayPassport(handedMoney);
-        Ticket twoDayPassport = buyResult.getTicket();
-        log(twoDayPassport.getRemainingParkEntryDays()); // should be 2
-        twoDayPassport.doInPark(LocalTime.of(8, 0));
-        log(twoDayPassport.getRemainingParkEntryDays()); // should be 1
-        twoDayPassport.doInPark(LocalTime.of(8, 0));
-        log(twoDayPassport.getRemainingParkEntryDays()); // should be 0
+        Ticket ticket = buyResult.getTicket();
+        log(ticket.getRemainingParkEntryDays()); // should be 2
+        ticket.doInPark(LocalTime.of(8, 0));
+        log(ticket.getRemainingParkEntryDays()); // should be 1
+        ticket.doInPark(LocalTime.of(8, 0));
+        log(ticket.getRemainingParkEntryDays()); // should be 0
     }
 
     // done jflute 次回1on1このへんから (2026/11/27)
@@ -194,23 +196,22 @@ public class Step05ClassTest extends PlainTestCase {
     public void test_class_moreFix_whetherTicketType() {
         // uncomment when you implement this exercise
         TicketBooth booth = new TicketBooth();
-        Ticket oneDayPassport = booth.buyOneDayPassport(10000);
-        showTicketIfNeeds(oneDayPassport);
-        TicketBuyResult buyResult = booth.buyTwoDayPassport(14000);
-        Ticket twoDayPassport = buyResult.getTicket();
-        showTicketIfNeeds(twoDayPassport);
+        TicketBuyResult oneDayBuyResult = booth.buyOneDayPassport(10000);
+        showTicketIfNeeds(oneDayBuyResult.getTicket());
+        TicketBuyResult twoDayBuyResult = booth.buyTwoDayPassport(14000);
+        showTicketIfNeeds(twoDayBuyResult.getTicket());
     }
 
     // uncomment when you implement this exercise
     private void showTicketIfNeeds(Ticket ticket) {
         // #1on1: いいね、ユニークな識別子をStringで作って紛れがないようにしている (2026/12/11)
         // daysなどの構成要素で判定しているとキリがないので、識別子を作っちゃったほうが世話ない。
-        // TODO kohama 何かしら定数的なものでタイプセーフ指定にしたい by jflute (2026/12/11)
-        // TODO kohama 修行++: 定数にしたとしてもハードコードは防ぐことはできないので... by jflute (2026/12/11)
+        // TODO done kohama 何かしら定数的なものでタイプセーフ指定にしたい by jflute (2026/12/11)
+        // TODO done kohama 修行++: 定数にしたとしてもハードコードは防ぐことはできないので... by jflute (2026/12/11)
         // equals("two-day") がコンパイルエラーになるわけじゃない。(定数利用を促進するに留まる)
         // 間違ったやり方だったら(100%難しいかもだけどある程度)コンパイルエラーになるようにしてみましょう。
         // (リファクタリングエクササイズでやるでもOK)
-        if (ticket.getDisplayName().equals("two-day")) { // write determination for two-day passport
+        if (ticket.getTicketType() == TicketType.TWO_DAY) { // write determination for two-day passport
             log("two-day passport");
         } else {
             log("other");
@@ -228,9 +229,9 @@ public class Step05ClassTest extends PlainTestCase {
         TicketBooth booth = new TicketBooth();
         int handedMoney = 30000;
         TicketBuyResult buyResult = booth.buyFourDayPassport(handedMoney);
-        Ticket fourDayPassport = buyResult.getTicket();
+        Ticket ticket = buyResult.getTicket();
         int change = buyResult.getChange();
-        log(fourDayPassport.getDisplayPrice() + change); // should be same as handed money
+        log(ticket.getPrice() + change); // should be same as handed money
     }
 
     /**
@@ -241,17 +242,17 @@ public class Step05ClassTest extends PlainTestCase {
         TicketBooth booth = new TicketBooth();
         int handedMoney = 10000;
         TicketBuyResult buyResult = booth.buyNightOnlyTwoDayPassport(handedMoney);
-        Ticket nightOnlyTwoDayPassport = buyResult.getTicket();
+        Ticket ticket = buyResult.getTicket();
         int change = buyResult.getChange();
-        log(nightOnlyTwoDayPassport.getDisplayPrice() + change); // should be same as handed money
+        log(ticket.getPrice() + change); // should be same as handed money
         try {
-            nightOnlyTwoDayPassport.doInPark(LocalTime.of(8, 0));
+            ticket.doInPark(LocalTime.of(16, 59));
         } catch (IllegalStateException e) {
             log(e);
         }
-        log(nightOnlyTwoDayPassport.getRemainingParkEntryDays()); // should be 2
-        nightOnlyTwoDayPassport.doInPark(LocalTime.of(17, 0));
-        log(nightOnlyTwoDayPassport.getRemainingParkEntryDays()); // should be 1
+        log(ticket.getRemainingParkEntryDays()); // should be 2
+        ticket.doInPark(LocalTime.of(17, 0));
+        log(ticket.getRemainingParkEntryDays()); // should be 1
     }
 
     // ===================================================================================
@@ -262,7 +263,7 @@ public class Step05ClassTest extends PlainTestCase {
      * (自分の中で思う最高に可読性の高いコードにリファクタリングしてみましょう)
      */
     public void test_class_moreFix_yourRefactoring() {
-        // your confirmation code here
+        log("思う存分リファクタしたぜ");
     }
 
     /**
@@ -273,7 +274,7 @@ public class Step05ClassTest extends PlainTestCase {
      * (本気で → Ticketクラスが(例えば)オープンソースになって何百人の人から利用される想定のつもりで。)
      */
     public void test_class_moreFix_yourSuperJavaDoc() {
-        // your confirmation code here
+        log("それなりにコメントを書いたぜ");
     }
 
     // ===================================================================================
@@ -286,6 +287,6 @@ public class Step05ClassTest extends PlainTestCase {
      * OneDay/TwoDay/...ごとに在庫を分ける仕様に変えてみましょう)
      */
     public void test_class_moreFix_zonedQuantity() {
-        // your confirmation code here
+        log("already done");
     }
 }

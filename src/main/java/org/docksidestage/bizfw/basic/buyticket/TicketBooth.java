@@ -17,6 +17,7 @@ package org.docksidestage.bizfw.basic.buyticket;
 
 import java.util.HashMap;
 import java.util.Map;
+import org.docksidestage.bizfw.basic.buyticket.Ticket.TicketType;
 
 // done kohama authorいれておいてください by jflute (2026/11/06)
 /**
@@ -69,15 +70,11 @@ if (new Integer(123) == new Integer(123)) { // false
     // staticのお話もじっくり。ONE_DAYの定数を理解してもらった。
     // #1on1: こはまさんの発明 (2026/12/11)
     // これを思いついたということは、TicketTypeがONE_DAYがなんぞやを理解している証拠。
-    {
-        // 文法的にはこうできちゃう
-        @SuppressWarnings({ "unused", "static-access" })
-        TicketType x = TicketType.ONE_DAY.ONE_DAY.ONE_DAY.ONE_DAY.TWO_DAY.ONE_DAY;
-    }
-
-    private enum TicketType {
-        ONE_DAY, TWO_DAY, FOUR_DAY, NIGHT_ONLY_TWO_DAY;
-    }
+    // {
+    //     // 文法的にはこうできちゃう
+    //     @SuppressWarnings({ "unused", "static-access" })
+    //     TicketType x = TicketType.ONE_DAY.ONE_DAY.ONE_DAY.ONE_DAY.TWO_DAY.ONE_DAY;
+    // }
 
     // ===================================================================================
     //                                                                           Attribute
@@ -109,7 +106,6 @@ if (new Integer(123) == new Integer(123)) { // false
     // でもそれが一般的というわけではない。
     //
     private final Map<TicketType, Integer> passportQuantityMap = new HashMap<TicketType, Integer>();
-    private final Map<TicketType, Integer> passportPriceMap = new HashMap<TicketType, Integer>();
     private Integer salesProceeds;
 
     // ===================================================================================
@@ -121,11 +117,6 @@ if (new Integer(123) == new Integer(123)) { // false
         for (TicketType ticketType : TicketType.values()) {
             passportQuantityMap.put(ticketType, MAX_QUANTITY);
         }
-
-        passportPriceMap.put(TicketType.ONE_DAY, 7400);
-        passportPriceMap.put(TicketType.TWO_DAY, 13200);
-        passportPriceMap.put(TicketType.FOUR_DAY, 22400);
-        passportPriceMap.put(TicketType.NIGHT_ONLY_TWO_DAY, 7400);
 
         salesProceeds = 0;
     }
@@ -146,13 +137,12 @@ if (new Integer(123) == new Integer(123)) { // false
      * @param handedMoney The money (amount) handed over from park guest. (NotNull, NotMinus)
      * @throws TicketSoldOutException When ticket in booth is sold out.
      * @throws TicketShortMoneyException When the specified money is short for purchase.
-     * @return チケット (Ticketクラス）
+     * @return チケット購入結果（Ticketオブジェクト、お釣り）
      */
-    public Ticket buyOneDayPassport(Integer handedMoney) {
+    public TicketBuyResult buyOneDayPassport(Integer handedMoney) {
         // done kohama 修行++: 最終的に、QuantityのoneDayの登場が1回になるようにしてみましょう by jflute (2026/11/06)
         // $イメージできてるかも
-        doBuyPassport(handedMoney, TicketType.ONE_DAY);
-        return new Ticket("one-day", passportPriceMap.get(TicketType.ONE_DAY), 1);
+        return doBuyPassport(TicketType.ONE_DAY, handedMoney);
     }
 
     // #1on1: JavaDocコメント、twoDay入れてくれてGood (2026/11/06)
@@ -165,9 +155,7 @@ if (new Integer(123) == new Integer(123)) { // false
      * @return チケット購入結果（Ticketオブジェクト、お釣り）
      */
     public TicketBuyResult buyTwoDayPassport(Integer handedMoney) {
-        Integer change = doBuyPassport(handedMoney, TicketType.TWO_DAY);
-        Ticket ticket = new Ticket("two-day", passportPriceMap.get(TicketType.TWO_DAY), 2);
-        return new TicketBuyResult(ticket, change);
+        return doBuyPassport(TicketType.TWO_DAY, handedMoney);
     }
 
     /**
@@ -178,9 +166,7 @@ if (new Integer(123) == new Integer(123)) { // false
      * @return チケット購入結果（Ticketオブジェクト、お釣り）
      */
     public TicketBuyResult buyFourDayPassport(Integer handedMoney) {
-        Integer change = doBuyPassport(handedMoney, TicketType.FOUR_DAY);
-        Ticket ticket = new Ticket("four-day", passportPriceMap.get(TicketType.FOUR_DAY), 4);
-        return new TicketBuyResult(ticket, change);
+        return doBuyPassport(TicketType.FOUR_DAY, handedMoney);
     }
 
     /**
@@ -191,28 +177,27 @@ if (new Integer(123) == new Integer(123)) { // false
      * @return チケット購入結果（Ticketオブジェクト、お釣り）
      */
     public TicketBuyResult buyNightOnlyTwoDayPassport(Integer handedMoney) {
-        Integer change = doBuyPassport(handedMoney, TicketType.NIGHT_ONLY_TWO_DAY);
-        Ticket ticket = new Ticket("night-only-two-day", passportPriceMap.get(TicketType.NIGHT_ONLY_TWO_DAY), 2);
-        return new TicketBuyResult(ticket, change);
+        return doBuyPassport(TicketType.NIGHT_ONLY_TWO_DAY, handedMoney);
     }
 
     // done kohama アドバンス: publicのbuyとprivateのbuyを区別するテクニック by jflute (2026/11/06)
     // メソッド一覧とかで紛れたり、会話上「buyメソッド」でどっち？ってなりやすいので...
     // e.g. doBuyPassport(), internalBuyPassport()
-    private Integer doBuyPassport(Integer handedMoney, TicketType ticketType) {
+    private TicketBuyResult doBuyPassport(TicketType ticketType, Integer handedMoney) {
         // #1on1: チケット種別が増えたときに頑張ってもらう (2026/11/27)
-        Integer price = passportPriceMap.get(ticketType);
+        Integer price = ticketType.getPrice();
         Integer quantity = passportQuantityMap.get(ticketType);
         if (quantity <= 0) {
-            throw new TicketSoldOutException("Sold out");
+            throw new TicketSoldOutException("Sold out: ticketType=" + ticketType);
         }
         if (handedMoney < price) {
-            throw new TicketShortMoneyException("Short of money. Required " + price + ", but handed " + handedMoney);
+            throw new TicketShortMoneyException("Short of money: Required " + price + ", but handed " + handedMoney);
         }
         salesProceeds = salesProceeds + price;
         passportQuantityMap.put(ticketType, quantity - 1);
+        Ticket ticket = new Ticket(ticketType);
         Integer change = handedMoney - price;
-        return change;
+        return new TicketBuyResult(ticket, change);
     }
 
     public static class TicketSoldOutException extends RuntimeException {

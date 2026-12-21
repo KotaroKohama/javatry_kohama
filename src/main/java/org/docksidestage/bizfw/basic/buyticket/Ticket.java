@@ -24,8 +24,42 @@ import java.time.LocalTime;
 public class Ticket {
 
     // ===================================================================================
+    //                                                                          Definition
+    //                                                                          ==========
+    private static final LocalTime NIGHT_START_TIME = LocalTime.of(17, 0);
+
+    // ===================================================================================
     //                                                                           Attribute
     //                                                                           =========
+    public enum TicketType {
+        ONE_DAY(1, 7400, false),
+        TWO_DAY(2, 13200, false),
+        FOUR_DAY(4, 22400, false),
+        NIGHT_ONLY_TWO_DAY(2, 7400, true);
+
+        private final int availableEntryDays;
+        private final int price;
+        private final boolean isOnlyAvailableAtNight;
+
+        TicketType(int availableEntryDays, int price, boolean isOnlyAvailableAtNight) {
+            this.availableEntryDays = availableEntryDays;
+            this.price = price;
+            this.isOnlyAvailableAtNight = isOnlyAvailableAtNight;
+        }
+
+        public int getAvailableEntryDays() {
+            return availableEntryDays;
+        }
+
+        public int getPrice() {
+            return price;
+        }
+
+        public boolean isOnlyAvailableAtNight() {
+            return isOnlyAvailableAtNight;
+        }
+    }
+
     // #1on1: いいね、remainingという言葉がわかりやすい (2026/11/27)
     // 残り日数なのか、入った日数なのかの区別が必要だが、しっかりできている。
     // Entries で入園回数というint概念を示している。
@@ -33,34 +67,46 @@ public class Ticket {
     // Times もあるか。
     // $remainingParkEntryDaysだったら、誤解は少ないかも!?
     // yes
-    private final String displayName;
-    private final int displayPrice; // written on ticket, park guest can watch this
+
+    private final TicketType ticketType;
     private int remainingParkEntryDays;
 
     // ===================================================================================
     //                                                                         Constructor
     //                                                                         ===========
-    public Ticket(String displayName, int displayPrice, int remainingParkEntries) {
-        this.displayName = displayName;
-        this.displayPrice = displayPrice;
-        this.remainingParkEntryDays = remainingParkEntries;
+    public Ticket(TicketType ticketType) {
+        this.ticketType = ticketType;
+        this.remainingParkEntryDays = ticketType.getAvailableEntryDays();
     }
 
     // ===================================================================================
     //                                                                             In Park
     //                                                                             =======
-    // TODO kohama 修行++: 呼び出し側が現在日時を提供して、それで内部ロジックがチェックするというのは... by jflute (2026/12/11)
+    // TODO done kohama 修行++: 呼び出し側が現在日時を提供して、それで内部ロジックがチェックするというのは... by jflute (2026/12/11)
     // ちょっと脆弱かも。現在日時は内部で解決したいところ。
     // $そうですよね、テストしづらくて...
     // 一方で、UnitTestのしやすさ、安定度も両立したいところ。
+    /**
+     * テストで時刻を指定して入園処理を行いたいときにのみ使う。業務では引数なしで呼び出すこと
+     * @param entryTime 入園時の時刻
+     * @throws IllegalStateException 残り入園日数が0以下の場合、夜間のみ利用可能で夜間以外の時刻の場合
+     */
     public void doInPark(LocalTime entryTime) {
-        if (remainingParkEntryDays <= 0) {
-            throw new IllegalStateException("This ticket has no remaining park entry days: displayedName=" + displayName);
+        if (!hasRemainingEntryDays()) {
+            throw new IllegalStateException("This ticket has no remaining park entry days: ticketType=" + ticketType.name());
         }
-        if (displayName.contains("night-only-two-day") && entryTime.isBefore(LocalTime.of(17, 0))) {
-            throw new IllegalStateException("This ticket is night-only and can't be entered before night: displayedName=" + displayName);
+        if (ticketType.isOnlyAvailableAtNight() && entryTime.isBefore(NIGHT_START_TIME)) {
+            throw new IllegalStateException("This ticket is night-only and can't be entered before night: ticketType=" + ticketType.name());
         }
         remainingParkEntryDays -= 1;
+    }
+
+    /**
+     * 入園処理を行う
+     * @throws IllegalStateException 残り入園日数が0以下の場合、夜間のみ利用可能で夜間以外の時刻の場合
+     */
+    public void doInPark() {
+        doInPark(LocalTime.now());
     }
 
     // ===================================================================================
@@ -73,12 +119,12 @@ public class Ticket {
     //    return 
     //}
 
-    public String getDisplayName() {
-        return displayName;
+    public TicketType getTicketType() {
+        return ticketType;
     }
 
-    public int getDisplayPrice() {
-        return displayPrice;
+    public int getPrice() {
+        return ticketType.getPrice();
     }
 
     public int getRemainingParkEntryDays() {
