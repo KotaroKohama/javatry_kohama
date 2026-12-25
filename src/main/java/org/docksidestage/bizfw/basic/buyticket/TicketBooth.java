@@ -144,6 +144,18 @@ if (new Integer(123) == new Integer(123)) { // false
         // $イメージできてるかも
         return doBuyPassport(TicketType.ONE_DAY, handedMoney);
     }
+    
+    // #1on1: メソッドラップ方式、enumを前面押出方式の思考トレーニング (2026/12/25)
+    // e.g.
+    // public TicketBuyResult buyPassport(TicketType ticketType,  Integer handedMoney) {
+    //
+    // メソッドラップ方式: メソッドちょい多い、Boothで扱う種別だけ列挙できる
+    // enumを前面押出方式: メソッドすっきり、enumの要素をすべて公開
+    //
+    // 一方で、enumを階層構造にして、Boothで扱える種別という概念を作り出すのもアリ。
+    // public TicketBuyResult buyPassport(BoothableTicketType ticketType,  Integer handedMoney) {
+    //
+    // DB区分値とアプリ区分値のお話も。(自動生成の話)
 
     // #1on1: JavaDocコメント、twoDay入れてくれてGood (2026/11/06)
     // done kohama JavaDoc, @returnを入れておきましょう (日本語でOK) by jflute (2026/11/06)
@@ -188,6 +200,7 @@ if (new Integer(123) == new Integer(123)) { // false
         Integer price = ticketType.getPrice();
         Integer quantity = passportQuantityMap.get(ticketType);
         if (quantity <= 0) {
+            // #1on1: 例外メッセージ、デバッグ情報も追加しているのGood (2026/12/25)
             throw new TicketSoldOutException("Sold out: ticketType=" + ticketType);
         }
         if (handedMoney < price) {

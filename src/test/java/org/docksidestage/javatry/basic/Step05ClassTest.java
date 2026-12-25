@@ -206,8 +206,8 @@ public class Step05ClassTest extends PlainTestCase {
     private void showTicketIfNeeds(Ticket ticket) {
         // #1on1: いいね、ユニークな識別子をStringで作って紛れがないようにしている (2026/12/11)
         // daysなどの構成要素で判定しているとキリがないので、識別子を作っちゃったほうが世話ない。
-        // TODO done kohama 何かしら定数的なものでタイプセーフ指定にしたい by jflute (2026/12/11)
-        // TODO done kohama 修行++: 定数にしたとしてもハードコードは防ぐことはできないので... by jflute (2026/12/11)
+        // done kohama 何かしら定数的なものでタイプセーフ指定にしたい by jflute (2026/12/11)
+        // done kohama 修行++: 定数にしたとしてもハードコードは防ぐことはできないので... by jflute (2026/12/11)
         // equals("two-day") がコンパイルエラーになるわけじゃない。(定数利用を促進するに留まる)
         // 間違ったやり方だったら(100%難しいかもだけどある程度)コンパイルエラーになるようにしてみましょう。
         // (リファクタリングエクササイズでやるでもOK)
